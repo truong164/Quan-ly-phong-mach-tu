@@ -1,0 +1,133 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Lập danh sách khám{% endblock %}
+
+{% block content %}
+{% set da_chot = dsk is not none and dsk.da_hoan_tat %}
+<form method="get" action="/danh-sach-kham" class="row align-items-end mb-3">
+    <div class="col-auto">
+        <label for="ngay" class="form-label">Ngày khám</label>
+        <input type="date" class="form-control" id="ngay" name="ngay" value="{{ ngay.isoformat() }}"
+               onchange="this.form.submit()">
+    </div>
+    <div class="col-auto pb-2">
+        {% if da_chot %}
+        <span class="badge bg-success fs-6">Đã hoàn tất</span>
+        {% else %}
+        <span class="badge bg-warning text-dark fs-6">Đang lập</span>
+        {% endif %}
+        <span class="ms-2 fw-semibold">Còn {{ con_lai }}/{{ toi_da }} chỗ</span>
+    </div>
+</form>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="khung">
+            <h4 class="fw-bold mb-3">Thêm bệnh nhân tại quầy</h4>
+
+            <form method="post" action="/danh-sach-kham">
+                <input type="hidden" name="ngay" value="{{ ngay.isoformat() }}">
+
+                <label for="so_dien_thoai" class="form-label">Số điện thoại</label>
+                <div class="row g-2 mb-1">
+                    <div class="col">
+                        <input type="tel" class="form-control" id="so_dien_thoai" name="so_dien_thoai"
+                               pattern="0[0-9]{9}" title="10 chữ số, bắt đầu bằng 0" placeholder="093286327"
+                               value="{{ f.get('so_dien_thoai', '') }}" required>
+                    </div>
+                    <div class="col-auto">
+                        <button type="button" class="btn btn-pm" onclick="timBenhNhan()">Tìm</button>
+                    </div>
+                </div>
+                <div id="ketQuaTim" class="small mb-2"></div>
+
+                <div class="mb-3">
+                    <label for="ho_ten" class="form-label">Họ tên</label>
+                    <input type="text" class="form-control" id="ho_ten" name="ho_ten" maxlength="100"
+                           placeholder="Phan Thị Dung" value="{{ f.get('ho_ten', '') }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-label">Giới tính</div>
+                    {% for gt in ['Nam', 'Nữ', 'Khác'] %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="gioi_tinh" id="gt{{ loop.index }}"
+                               value="{{ gt }}" {{ 'checked' if f.get('gioi_tinh', 'Nam') == gt }}>
+                        <label class="form-check-label" for="gt{{ loop.index }}">{{ gt }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="mb-3">
+                    <label for="nam_sinh" class="form-label">Năm sinh</label>
+                    <input type="number" class="form-control" id="nam_sinh" name="nam_sinh" min="1900"
+                           placeholder="1990" value="{{ f.get('nam_sinh', '') }}" required>
+                </div>
+
+                <div class="mb-4">
+                    <label for="dia_chi" class="form-label">Địa chỉ</label>
+                    <input type="text" class="form-control" id="dia_chi" name="dia_chi" maxlength="255"
+                           placeholder="Q7, TP.HCM" value="{{ f.get('dia_chi', '') }}">
+                </div>
+
+                <button type="submit" class="btn btn-pm" {{ 'disabled' if da_chot or con_lai == 0 }}>Thêm</button>
+                {% if da_chot %}<div class="small text-muted mt-2">Danh sách đã chốt, không thêm được nữa.</div>
+                {% elif con_lai == 0 %}<div class="small text-danger mt-2">Đã đủ {{ toi_da }} bệnh nhân.</div>{% endif %}
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <h3 class="tieu-de mb-3">Danh sách khám bệnh – {{ ngay.strftime('%d/%m/%Y') }}</h3>
+
+        <div class="bang-pm">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th>STT</th>
+                    <th>Họ tên</th>
+                    <th>Giới tính</th>
+                    <th>Năm sinh</th>
+                    <th>Địa chỉ</th>
+                    <th>Hình thức</th>
+                    <th>SMS</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% for lk in ds %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ lk.benh_nhan.ho_ten }}</td>
+                    <td>{{ lk.benh_nhan.gioi_tinh }}</td>
+                    <td>{{ lk.benh_nhan.nam_sinh }}</td>
+                    <td>{{ lk.benh_nhan.dia_chi }}</td>
+                    <td>{{ lk.ten_hinh_thuc }}</td>
+                    <td>{% if lk.da_gui_sms %}<span class="text-success">Đã gửi</span>{% else %}____{% endif %}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Chưa có bệnh nhân nào đăng ký ngày này.</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex gap-4 mt-4">
+            <form method="post" action="/danh-sach-kham/hoan-tat"
+                  onsubmit="return confirm('Hoàn tất danh sách và gửi SMS cho {{ ds|length }} bệnh nhân?')">
+                <input type="hidden" name="ngay" value="{{ ngay.isoformat() }}">
+                <button type="submit" class="btn btn-pm px-5" {{ 'disabled' if da_chot or not ds }}>Hoàn tất danh sách</button>
+            </form>
+            <form method="post" action="/danh-sach-kham/gui-lai-sms">
+                <input type="hidden" name="ngay" value="{{ ngay.isoformat() }}">
+                <button type="submit" class="btn btn-pm" {{ 'disabled' if not da_chot }}>Gửi lại SMS</button>
+            </form>
+        </div>
+        <div class="small text-muted mt-2">
+            Bệnh nhân đăng ký online tự hiện trong danh sách. SMS được gửi khi bấm "Hoàn tất danh sách";
+            "Gửi lại SMS" chỉ gửi cho những bệnh nhân gửi lỗi.
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% set p = request.path %}
+<nav class="navbar navbar-expand-sm navbar-light navbar-pm no-print">
+    <div class="container-fluid px-4">
+        <a class="navbar-brand" href="/">Phòng mạch tư</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#collapsibleNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="collapsibleNavbar">
+            <ul class="navbar-nav me-auto">
+                {% if current_user.is_authenticated %}
+                    {% if current_user.la('Y_TA') %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if p.startswith('/danh-sach-kham') }}" href="/danh-sach-kham">Lập danh sách khám</a>
+                    </li>
+                    {% endif %}
+                    {% if current_user.la('BAC_SI') %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if p.startswith('/kham-benh') }}" href="/kham-benh">Lập phiếu khám</a>
+                    </li>
+                    {% endif %}
+                    {% if current_user.la('THU_NGAN') %}
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if p.startswith('/thanh-toan') }}" href="/thanh-toan">Thanh toán</a>
+                    </li>
+                    {% endif %}
+                    {% if current_user.la('QUAN_TRI') %}
+                    <li class="nav-item"><a class="nav-link" href="/admin">Trang quản trị</a></li>
+                    {% endif %}
+                    <li class="nav-item"><a class="nav-link" href="/logout">Đăng xuất</a></li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link {{ 'active' if p == '/' }}" href="/">Trang chủ</a></li>
+                    <li class="nav-item"><a class="nav-link {{ 'active' if p == '/login' }}" href="/login">Đăng nhập</a></li>
+                {% endif %}
+            </ul>
+            {% if current_user.is_authenticated %}
+            <span class="navbar-text fw-bold text-dark">Chào {{ current_user.ho_ten }}</span>
+            {% endif %}
+        </div>
+    </div>
+</nav>

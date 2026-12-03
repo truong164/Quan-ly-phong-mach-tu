@@ -1,0 +1,176 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Lập phiếu khám{% endblock %}
+
+{% block content %}
+<form method="get" action="/kham-benh" class="row align-items-end mb-3">
+    <div class="col-auto">
+        <label for="ngay" class="form-label">Ngày khám</label>
+        <input type="date" class="form-control" id="ngay" name="ngay" value="{{ ngay.isoformat() }}"
+               onchange="this.form.submit()">
+    </div>
+    <div class="col-auto pb-2">
+        {% if ngay != hom_nay %}
+        <span class="badge bg-warning text-dark fs-6">Đang xem ngày {{ ngay.strftime('%d/%m/%Y') }}, không phải hôm nay</span>
+        <a href="/kham-benh" class="ms-2">Về hôm nay</a>
+        {% endif %}
+    </div>
+</form>
+
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="khung">
+            <h4 class="fw-bold mb-3">Chờ khám {{ 'hôm nay' if ngay == hom_nay else 'ngày ' ~ ngay.strftime('%d/%m') }}</h4>
+            <div class="ds-cho">
+                {% for c in cho_kham %}
+                <a href="/kham-benh?ngay={{ ngay.isoformat() }}&lk={{ c.id }}" class="{{ 'active' if lk and lk.id == c.id }}">
+                    {{ loop.index }}. {{ c.benh_nhan.ho_ten }}
+                </a>
+                {% else %}
+                <div class="text-muted">Không còn bệnh nhân chờ khám.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        {% if lk %}
+        <form method="post" action="/kham-benh" id="formPhieuKham">
+            <input type="hidden" name="lich_kham_id" value="{{ lk.id }}">
+            <input type="hidden" name="ngay" value="{{ ngay.isoformat() }}">
+            <h2 class="tieu-de text-center mb-3">Phiếu khám bệnh</h2>
+
+            <div class="row align-items-end mb-3">
+                <div class="col-md-5">
+                    <label class="form-label">Họ tên</label>
+                    <input type="text" class="form-control" value="{{ lk.benh_nhan.ho_ten }}" readonly>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Ngày khám</label>
+                    <input type="text" class="form-control" value="{{ lk.ngay_kham.strftime('%d/%m/%Y') }}" readonly>
+                </div>
+                <div class="col-md-3 text-end">
+                    <button type="button" class="btn btn-pm w-100" data-bs-toggle="modal" data-bs-target="#lichSuBenh">
+                        Lịch sử bệnh
+                    </button>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="trieu_chung" class="form-label">Triệu chứng</label>
+                <input type="text" class="form-control" id="trieu_chung" name="trieu_chung"
+                       placeholder="Sốt nhẹ, ho khan 3 ngày" value="{{ f.get('trieu_chung', '') }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="du_doan_benh" class="form-label">Dự đoán bệnh</label>
+                <textarea class="form-control" id="du_doan_benh" name="du_doan_benh" rows="3" maxlength="255"
+                          placeholder="Viêm họng" required>{{ f.get('du_doan_benh', '') }}</textarea>
+            </div>
+
+            <label class="form-label">Kê đơn thuốc</label>
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    <select class="form-select" id="chonThuoc">
+                        <option value="">-- Chọn thuốc --</option>
+                        {% for t in thuoc %}
+                        <option value="{{ t.id }}" data-ten="{{ t.ten }}" data-don-vi="{{ t.don_vi.ten }}">
+                            {{ t.ten }} ({{ t.don_vi.ten }} – {{ t.don_gia|tien }}đ)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="number" class="form-control" id="soLuong" min="1" max="1000" placeholder="Số lượng">
+                </div>
+                <div class="col-md-4">
+                    <input type="text" class="form-control" id="cachDung" maxlength="255" placeholder="Cách dùng">
+                </div>
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-pm w-100" onclick="themThuoc()">Thêm</button>
+                </div>
+            </div>
+
+            <div class="bang-pm mb-4">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th style="width: 60px">STT</th>
+                        <th>Thuốc</th>
+                        <th>Đơn vị</th>
+                        <th>SL</th>
+                        <th>Cách dùng</th>
+                        <th style="width: 50px"></th>
+                    </tr>
+                    </thead>
+                    <tbody id="bangDon">
+                    {% for d in don %}
+                    <tr data-id="{{ d.thuoc.id }}">
+                        <td class="stt">{{ loop.index }}</td>
+                        <td>{{ d.thuoc.ten }}<input type="hidden" name="thuoc_id" value="{{ d.thuoc.id }}"></td>
+                        <td>{{ d.thuoc.don_vi.ten }}</td>
+                        <td>{{ d.so_luong }}<input type="hidden" name="so_luong" value="{{ d.so_luong }}"></td>
+                        <td>{{ d.cach_dung }}<input type="hidden" name="cach_dung" value="{{ d.cach_dung }}"></td>
+                        <td><button type="button" class="btn btn-sm text-danger" onclick="xoaThuoc(this)">&#10005;</button></td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex gap-4">
+                <button type="submit" class="btn btn-pm px-5">Lưu phiếu khám</button>
+                <a href="/kham-benh?ngay={{ ngay.isoformat() }}" class="btn btn-pm px-5">Hủy</a>
+            </div>
+        </form>
+
+        <div class="modal fade" id="lichSuBenh" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Lịch sử bệnh – {{ lk.benh_nhan.ho_ten }} ({{ lk.benh_nhan.nam_sinh }})</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Ngày khám</th>
+                                <th>Triệu chứng</th>
+                                <th>Dự đoán bệnh</th>
+                                <th>Thuốc đã kê</th>
+                                <th>Bác sĩ</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            {% for p in lich_su %}
+                            <tr>
+                                <td>{{ p.ngay_kham.strftime('%d/%m/%Y') }}</td>
+                                <td>{{ p.trieu_chung }}</td>
+                                <td>{{ p.du_doan_benh }}</td>
+                                <td>
+                                    {% for ct in p.chi_tiet %}
+                                    <div>{{ ct.thuoc.ten }} × {{ ct.so_luong }} {{ ct.thuoc.don_vi.ten }} – {{ ct.cach_dung }}</div>
+                                    {% else %}<span class="text-muted">Không kê thuốc</span>{% endfor %}
+                                </td>
+                                <td>{{ p.bac_si.ho_ten }}</td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-center text-muted">Bệnh nhân khám lần đầu.</td></tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-pm" data-bs-dismiss="modal">Đóng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <h2 class="tieu-de text-center mb-3">Phiếu khám bệnh</h2>
+        <div class="alert alert-info">Chọn một bệnh nhân trong danh sách bên trái để lập phiếu khám.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

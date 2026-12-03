@@ -1,0 +1,35 @@
+
+body { color: #1f2937; }
+
+.navbar-pm { background: #f3f4f6; border-bottom: 1px solid #9ca3af; }
+.navbar-pm .nav-link { color: #1f2937; }
+.navbar-pm .nav-link.active { font-weight: 700; }
+
+.btn-pm { background: #1f2937; color: #fff; border-radius: 10px; font-weight: 600; padding: .55rem 1.75rem; }
+.btn-pm:hover, .btn-pm:focus { background: #111827; color: #fff; }
+.btn-pm:disabled { background: #9ca3af; border-color: #9ca3af; }
+
+.form-control, .form-select { border: 2px solid #1f2937; border-radius: 8px; padding: .55rem .9rem; }
+.form-control[readonly] { background: #f9fafb; }
+.form-label { font-weight: 600; margin-bottom: .3rem; }
+
+.khung { border: 2px solid #1f2937; border-radius: 10px; padding: 1.25rem 1.5rem; height: 100%; }
+.banner { background: #e5e7eb; border: 2px solid #1f2937; border-radius: 10px; padding: 1rem 2rem; }
+
+.tieu-de { font-weight: 800; text-transform: uppercase; }
+
+.bang-pm { border: 2px solid #1f2937; border-radius: 10px; overflow: hidden; }
+.bang-pm table { margin: 0; }
+.bang-pm thead th { background: #f3f4f6; font-weight: 700; border-bottom: 2px solid #1f2937; }
+
+.ds-cho a { display: block; padding: .45rem .75rem; border-radius: 8px; color: #1f2937; text-decoration: none; }
+.ds-cho a:hover { background: #f3f4f6; }
+.ds-cho a.active { background: #1f2937; color: #fff; font-weight: 600; }
+
+.tong-tien { font-size: 1.3rem; font-weight: 800; }
+
+@media print {
+    .no-print { display: none !important; }
+    .in-toan-trang { flex: 0 0 100% !important; max-width: 100% !important; width: 100% !important; }
+    .khung { border: none; }
+}

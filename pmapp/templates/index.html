@@ -1,0 +1,79 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Đăng ký khám{% endblock %}
+
+{% block content %}
+<div class="banner mb-4">
+    <h3 class="tieu-de mb-1">Phòng mạch tư - Khám bệnh tổng quát</h3>
+    <div>Giờ làm việc: 7:00–17:00, Thứ 2 đến Thứ 7 · Hotline: 0909 000 000</div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="khung">
+            <h2 class="tieu-de text-center mb-3">Đăng ký lịch khám</h2>
+
+            <form method="post" action="/dang-ky">
+                <div class="mb-3">
+                    <label for="ho_ten" class="form-label">Họ tên</label>
+                    <input type="text" class="form-control" id="ho_ten" name="ho_ten" maxlength="100"
+                           placeholder="Nguyễn Văn A" value="{{ f.get('ho_ten', '') }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-label">Giới tính</div>
+                    {% for gt in ['Nam', 'Nữ', 'Khác'] %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="gioi_tinh" id="gt{{ loop.index }}"
+                               value="{{ gt }}" {{ 'checked' if f.get('gioi_tinh', 'Nam') == gt }}>
+                        <label class="form-check-label" for="gt{{ loop.index }}">{{ gt }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="nam_sinh" class="form-label">Năm sinh</label>
+                        <input type="number" class="form-control" id="nam_sinh" name="nam_sinh" min="1900"
+                               max="{{ hom_nay.year }}" placeholder="1990" value="{{ f.get('nam_sinh', '') }}" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="so_dien_thoai" class="form-label">Số điện thoại</label>
+                        <input type="tel" class="form-control" id="so_dien_thoai" name="so_dien_thoai"
+                               pattern="0[0-9]{9}" title="10 chữ số, bắt đầu bằng 0" placeholder="0984782560"
+                               value="{{ f.get('so_dien_thoai', '') }}" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="dia_chi" class="form-label">Địa chỉ</label>
+                    <input type="text" class="form-control" id="dia_chi" name="dia_chi" maxlength="255"
+                           placeholder="hẻm 875, Hiệp Phước, Nhà Bè" value="{{ f.get('dia_chi', '') }}">
+                </div>
+
+                <div class="row align-items-end">
+                    <div class="col-md-6 mb-3">
+                        <label for="ngay_kham" class="form-label">Ngày khám</label>
+                        <input type="date" class="form-control" id="ngay_kham" name="ngay_kham"
+                               min="{{ hom_nay.isoformat() }}" value="{{ f.get('ngay_kham', hom_nay.isoformat()) }}"
+                               onchange="hienSoCho(this.value)" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <span id="soCho" class="fw-semibold"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-pm">Đăng ký</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block js %}
+<script>
+    window.onload = function() {
+        hienSoCho(document.getElementById('ngay_kham').value);
+    }
+</script>
+{% endblock %}

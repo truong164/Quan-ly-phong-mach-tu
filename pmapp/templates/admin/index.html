@@ -1,0 +1,24 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+{% if current_user.is_authenticated %}
+<div class="alert alert-danger mt-3">Trang quản trị chỉ dành cho Quản trị viên. <a href="/">Về trang của bạn</a></div>
+{% else %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <h3 class="font-weight-bold text-center mb-4">ĐĂNG NHẬP QUẢN TRỊ</h3>
+        <form method="post" action="/login?next=/admin">
+            <div class="form-group">
+                <label for="username" class="font-weight-bold">Tên đăng nhập</label>
+                <input type="text" class="form-control" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="pwd" class="font-weight-bold">Mật khẩu</label>
+                <input type="password" class="form-control" id="pwd" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-dark px-4">Đăng nhập</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Thanh toán{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-3 no-print">
+        <div class="khung">
+            <h4 class="fw-bold mb-3">Chờ thanh toán</h4>
+            <form method="get" action="/thanh-toan" class="mb-3">
+                <input type="search" class="form-control" name="kw" value="{{ kw }}" placeholder="Tìm tên / SĐT">
+            </form>
+            <div class="ds-cho">
+                {% for p in cho_thanh_toan %}
+                <a href="/thanh-toan?pk={{ p.id }}&kw={{ kw|urlencode }}" class="{{ 'active' if pk and pk.id == p.id }}">
+                    {{ p.lich_kham.benh_nhan.ho_ten }}
+                    <div class="small opacity-75">{{ p.ngay_kham.strftime('%d/%m/%Y') }} · {{ p.lich_kham.benh_nhan.so_dien_thoai }}</div>
+                </a>
+                {% else %}
+                <div class="text-muted">Không có phiếu khám chờ thanh toán.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9 in-toan-trang">
+        <div class="khung">
+            <h2 class="tieu-de text-center mb-4">Hóa đơn thanh toán</h2>
+
+            {% if pk %}
+            {% set tien_kham, tien_thuoc, tong_tien = tien %}
+            <div class="d-flex justify-content-between mb-3 fs-5">
+                <div>Họ tên: {{ pk.lich_kham.benh_nhan.ho_ten }}</div>
+                <div>Ngày khám: {{ pk.ngay_kham.strftime('%d/%m/%Y') }}</div>
+            </div>
+
+            <div class="bang-pm mb-4">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>Thuốc</th>
+                        <th class="text-end">SL</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Thành tiền</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {% for ct in pk.chi_tiet %}
+                    <tr>
+                        <td>{{ ct.thuoc.ten }}</td>
+                        <td class="text-end">{{ ct.so_luong }}</td>
+                        <td class="text-end">{{ ct.don_gia|tien }}</td>
+                        <td class="text-end">{{ ct.thanh_tien|tien }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted">Không kê thuốc</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="row justify-content-end">
+                <div class="col-md-5 text-end">
+                    <div class="mb-2">Tiền khám: {{ tien_kham|tien }} đ</div>
+                    <div class="mb-2">Tiền thuốc: {{ tien_thuoc|tien }} đ</div>
+                    <hr class="border border-dark border-2 opacity-100">
+                    <div class="tong-tien">TỔNG TIỀN: {{ tong_tien|tien }} đ</div>
+                </div>
+            </div>
+
+            {% if pk.hoa_don %}
+            <div class="alert alert-success mt-4">
+                Đã thanh toán lúc {{ pk.hoa_don.ngay_thanh_toan.strftime('%H:%M %d/%m/%Y') }}
+                · Thu ngân: {{ pk.hoa_don.thu_ngan.ho_ten }} · Số hóa đơn: HD{{ '%05d' % pk.hoa_don.id }}
+            </div>
+            {% endif %}
+
+            <div class="d-flex gap-4 mt-4 no-print">
+                <form method="post" action="/thanh-toan"
+                      onsubmit="return confirm('Xác nhận thu {{ tong_tien|tien }} đ của {{ pk.lich_kham.benh_nhan.ho_ten }}?')">
+                    <input type="hidden" name="phieu_kham_id" value="{{ pk.id }}">
+                    <button type="submit" class="btn btn-pm" {{ 'disabled' if pk.hoa_don }}>Xác nhận thanh toán</button>
+                </form>
+                <button type="button" class="btn btn-pm" onclick="window.print()" {{ 'disabled' if not pk.hoa_don }}>In hóa đơn</button>
+                <a href="/thanh-toan" class="btn btn-pm px-5">Hủy</a>
+            </div>
+            {% else %}
+            <div class="alert alert-info">Chọn một bệnh nhân trong danh sách bên trái để xem hóa đơn.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

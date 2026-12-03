@@ -1,0 +1,121 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+<form method="get" class="form-row align-items-end mb-4 d-print-none">
+    <div class="col-auto">
+        <label for="thang" class="font-weight-bold">Tháng</label>
+        <select class="form-control" id="thang" name="thang">
+            {% for t in range(1, 13) %}
+            <option value="{{ t }}" {{ 'selected' if t == thang }}>{{ t }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-auto">
+        <label for="nam" class="font-weight-bold">Năm</label>
+        <input type="number" class="form-control" id="nam" name="nam" min="2000" max="2100" value="{{ nam }}">
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-dark px-4">Xem</button>
+    </div>
+</form>
+
+<h4 class="font-weight-bold">BÁO CÁO DOANH THU THEO THÁNG {{ thang }}/{{ nam }}</h4>
+<div class="row mb-5">
+    <div class="col-md-7">
+        <table class="table table-bordered">
+            <thead class="thead-light">
+            <tr>
+                <th>STT</th>
+                <th>Ngày</th>
+                <th class="text-right">Số bệnh nhân</th>
+                <th class="text-right">Doanh thu</th>
+                <th class="text-right">Tỷ lệ</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for d in doanh_thu %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ d.ngay.strftime('%d/%m/%Y') }}</td>
+                <td class="text-right">{{ d.so_benh_nhan }}</td>
+                <td class="text-right">{{ d.doanh_thu|tien }}</td>
+                <td class="text-right">{{ '%.1f' % d.ty_le }}%</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted">Chưa có doanh thu trong tháng {{ thang }}/{{ nam }}.</td></tr>
+            {% endfor %}
+            </tbody>
+            {% if doanh_thu %}
+            <tfoot>
+            <tr class="font-weight-bold">
+                <td colspan="3">Tổng doanh thu</td>
+                <td class="text-right">{{ tong|tien }} đ</td>
+                <td></td>
+            </tr>
+            </tfoot>
+            {% endif %}
+        </table>
+    </div>
+    <div class="col-md-5">
+        <canvas id="bieuDoDoanhThu"></canvas>
+    </div>
+</div>
+
+<h4 class="font-weight-bold">BÁO CÁO SỬ DỤNG THUỐC THÁNG {{ thang }}/{{ nam }}</h4>
+<div class="row mb-4">
+    <div class="col-md-7">
+        <table class="table table-bordered">
+            <thead class="thead-light">
+            <tr>
+                <th>STT</th>
+                <th>Thuốc</th>
+                <th>Đơn vị</th>
+                <th class="text-right">Số lượng</th>
+                <th class="text-right">Số lần dùng</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for t in thuoc %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ t[0] }}</td>
+                <td>{{ t[1] }}</td>
+                <td class="text-right">{{ t[2] }}</td>
+                <td class="text-right">{{ t[3] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted">Chưa kê thuốc nào trong tháng {{ thang }}/{{ nam }}.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="col-md-5">
+        <canvas id="bieuDoThuoc"></canvas>
+    </div>
+</div>
+
+<button type="button" class="btn btn-dark px-4 d-print-none" onclick="window.print()">In báo cáo</button>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/draw.js') }}"></script>
+<script>
+    let dtData = [], dtLabels = [], thuocData = [], thuocLabels = [];
+
+    {% for d in doanh_thu %}
+        dtData.push({{ d.doanh_thu|float }});
+        dtLabels.push({{ d.ngay.strftime('%d/%m')|tojson }});
+    {% endfor %}
+
+    {% for t in thuoc[:10] %}
+        thuocData.push({{ t[3] }});
+        thuocLabels.push({{ t[0]|tojson }});
+    {% endfor %}
+
+    window.onload = function() {
+        if (dtData.length > 0)
+            drawChart(dtData, dtLabels, 'Doanh thu theo ngày (VNĐ)', 'bar', 'bieuDoDoanhThu');
+        if (thuocData.length > 0)
+            drawChart(thuocData, thuocLabels, 'Số lần dùng (10 thuốc dùng nhiều nhất)', 'bar', 'bieuDoThuoc');
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Đăng nhập{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6 col-lg-4">
+        <h1 class="tieu-de text-center mb-4">Đăng nhập nhân viên</h1>
+
+        <form method="post" action="">
+            <div class="mb-3">
+                <label for="username" class="form-label">Tên đăng nhập</label>
+                <input type="text" class="form-control" id="username" name="username" placeholder="admin"
+                       value="{{ request.form.get('username', '') }}" required autofocus>
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label">Mật khẩu</label>
+                <input type="password" class="form-control" id="password" name="password" placeholder="*********" required>
+            </div>
+            <button class="btn btn-pm" type="submit">Đăng nhập</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
