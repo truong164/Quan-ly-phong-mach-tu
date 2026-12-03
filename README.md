@@ -43,7 +43,7 @@ pip install -r requirements.txt
 
 Bệnh nhân không cần đăng nhập: vào trang chủ http://127.0.0.1:5000 để đăng ký khám online (MH02).
 
-## Kịch bản chạy thử (demo cho thầy)
+## Kịch bản chạy thử 
 
 1. **Bệnh nhân** (chưa đăng nhập): trang chủ → điền thông tin, chọn ngày mai → Đăng ký. Bên cạnh ngày khám hiện số chỗ còn lại (QĐ1: tối đa 40).
 2. **yta**: chọn ngày mai → thấy bệnh nhân online vừa đăng ký. Nhập SĐT → Tìm (bệnh nhân cũ tự điền thông tin) → Thêm. Bấm **Hoàn tất danh sách** → tin SMS in ra cửa sổ Run.
